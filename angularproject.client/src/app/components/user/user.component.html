@@ -1,0 +1,71 @@
+
+<h2>Liste des Utilisateurs</h2>
+
+<p *ngIf="!users || users.length === 0"><em>Chargement des utilisateurs...</em></p>
+<p>{{message}}</p>
+<table *ngIf="users && users.length > 0">
+  <thead>
+    <tr>
+      <th>Id</th>
+      <th>Username</th>
+      <th>Email</th>
+      <th>Given</th>
+      <th>Surname</th>
+      <th>Role</th>
+      <th>Modification</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr *ngFor="let user of users">
+      <td>{{ user.id }}</td>
+      <td>{{ user.username }}</td>
+      <td>{{ user.emailAddress }}</td>
+      <td>{{ user.givenName }}</td>
+      <td>{{ user.surname }}</td>
+      <td>
+        <select *ngIf="editingUserId === user.id"
+                [(ngModel)]="user.role"
+                (change)="onRoleChange(user, $any($event.target).value)"
+                class="role-select">
+          <option *ngFor="let role of availableRoles" [value]="role">
+            {{ role }}
+          </option>
+        </select>
+        <span *ngIf="editingUserId !== user.id" class="role-badge">
+          {{ user.role || 'Non défini' }}
+        </span>
+      </td>
+
+
+      <td class="actions">
+        <!-- 🆕 Mode lecture : Boutons Modifier et Supprimer -->
+        <ng-container *ngIf="editingUserId !== user.id">
+          <button (click)="startEdit(user.id!)"
+                  class="btn btn-edit"
+                  [disabled]="isLoading" class="btn btn-primary btn-sm">
+            Modifier
+          </button>
+          <button (click)="deleteUser(user.id!, user.username)"
+                  class="btn btn-delete"
+                  [disabled]="isLoading" class="btn btn-danger btn-sm">
+            Supprimer
+          </button>
+        </ng-container>
+
+        <!-- 🆕 Mode édition : Boutons Enregistrer et Annuler -->
+        <ng-container *ngIf="editingUserId === user.id">
+          <button (click)="updateUserRole(user)"
+                  class="btn btn-save"
+                  [disabled]="isLoading" class="btn btn-success btn-sm">
+            Enregistrer
+          </button>
+          <button (click)="cancelEdit()"
+                  class="btn btn-cancel"
+                  [disabled]="isLoading" class="btn btn-secondary btn-sm">
+            Annuler
+          </button>
+        </ng-container>
+      </td>
+    </tr>
+  </tbody>
+</table>

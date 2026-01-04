@@ -1,0 +1,100 @@
+<div class="page-header">
+  <h1>Liste des stadiums</h1>
+  <button routerLink="/formStadium" class="btn btn-create">
+    <i class="bi bi-plus-circle"></i> Créer un stadium
+  </button>
+</div>
+
+<!-- Message de feedback -->
+<div *ngIf="message" class="alert"
+     [class.alert-success]="message.includes('succès')"
+     [class.alert-error]="message.includes('Erreur')">
+  <strong *ngIf="message.includes('Erreur')">⚠️ Erreur :</strong>
+  <strong *ngIf="message.includes('succès')">✓ Succès :</strong>
+  {{ message }}
+</div>
+
+
+<p *ngIf="!stadiums || stadiums.length === 0"><em>Chargement des stadiums...</em></p>
+
+<table *ngIf="stadiums && stadiums.length > 0">
+  <thead>
+    <tr>
+      <th>ID</th>
+      <th>Nom</th>
+      <th>Capacité</th>
+      <th>Dimension</th>
+      <th>Zone tarifaire</th>
+      <th>Actions</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr *ngFor="let stadium of stadiums">
+      <td>{{ stadium.id }}</td>
+
+      <!-- Nom -->
+      <td>
+        <input *ngIf="editingStadiumId === stadium.id"
+               type="text"
+               [(ngModel)]="stadium.name"
+               class="edit-input">
+        <span *ngIf="editingStadiumId !== stadium.id">{{ stadium.name }}</span>
+      </td>
+
+      <!-- Capacité -->
+      <td>
+        <input *ngIf="editingStadiumId === stadium.id"
+               type="number"
+               [(ngModel)]="stadium.capacity"
+               class="edit-input small">
+        <span *ngIf="editingStadiumId !== stadium.id">{{ stadium.capacity }}</span>
+      </td>
+
+      <!-- Dimensions -->
+      <td>
+        <div *ngIf="editingStadiumId === stadium.id" class="dimension-inputs">
+          <input type="number" [(ngModel)]="stadium.length" class="edit-input tiny">
+          ×
+          <input type="number" [(ngModel)]="stadium.width" class="edit-input tiny">
+        </div>
+        <span *ngIf="editingStadiumId !== stadium.id">
+          {{ stadium.length }} × {{ stadium.width }}
+        </span>
+      </td>
+
+      <!-- Zone tarifaire -->
+      <td>
+        <div class="tarif-zones">
+          <ng-container *ngIf="getParsedTarifZones(stadium.tarifZone) as zones">
+            <span *ngFor="let zone of zones"
+                  class="zone-badge"
+                  [style.background-color]="zone.color"
+                  [title]="zone.label">
+              {{ zone.value }}€
+            </span>
+            <span *ngIf="zones.length === 0" class="no-zones">
+              Aucune zone
+            </span>
+          </ng-container>
+        </div>
+      </td>
+
+      <!-- Actions -->
+      <td class="actions">
+        <!-- Mode lecture -->
+        <ng-container *ngIf="editingStadiumId !== stadium.id">
+          <button [routerLink]="['/editStadium', stadium.id]"
+                  class="btn btn-primary btn-sm">
+            Éditer le stadium
+          </button>
+          <button
+                  (click)="deleteStadium(stadium.id!, stadium.name)"
+                  class="btn btn-delete btn-sm"
+                  [disabled]="isLoading">
+            <i class="bi bi-trash"></i> Supprimer
+          </button>
+        </ng-container>
+      </td>
+    </tr>
+  </tbody>
+</table>

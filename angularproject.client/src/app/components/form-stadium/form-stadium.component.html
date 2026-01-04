@@ -1,0 +1,190 @@
+<div class="stadium-creator">
+  <h2>Créer un nouveau Stade</h2>
+
+  <form [formGroup]="stadiumForm" (ngSubmit)="onSubmit()">
+
+    <!-- Étape 1 : Informations de base -->
+    <div class="section">
+      <h3>📋 Informations du stade</h3>
+
+      <div class="form-group">
+        <label for="name">Nom du stade :</label>
+        <input id="name" type="text" formControlName="name" placeholder="Ex: Stade de France" />
+        <small *ngIf="stadiumForm.get('name')?.invalid && stadiumForm.get('name')?.touched" class="error">
+          Le nom est requis
+        </small>
+      </div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label for="length">Longueur (rangées) :</label>
+          <input id="length" type="number" formControlName="length" min="1" max="100" placeholder="Ex: 20" />
+          <small>Nombre de rangées (1-100)</small>
+          <small *ngIf="stadiumForm.get('length')?.invalid && stadiumForm.get('length')?.touched" class="error">
+            La longueur doit être entre 1 et 100
+          </small>
+        </div>
+
+        <div class="form-group">
+          <label for="width">Largeur (colonnes) :</label>
+          <input id="width" type="number" formControlName="width" min="1" max="100" placeholder="Ex: 30" />
+          <small>Nombre de colonnes (1-100)</small>
+          <small *ngIf="stadiumForm.get('width')?.invalid && stadiumForm.get('width')?.touched" class="error">
+            La largeur doit être entre 1 et 100
+          </small>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label for="capacity">Capacité :</label>
+        <input id="capacity" type="number" formControlName="capacity" min="1" placeholder="Ex: 500" />
+        <small>Nombre total de places disponibles</small>
+        <small *ngIf="stadiumForm.get('capacity')?.invalid && stadiumForm.get('capacity')?.touched" class="error">
+          La capacité doit être au minimum 1
+        </small>
+      </div>
+
+      <!-- Calcul de la surface maximale -->
+      <div class="info-box info" *ngIf="stadiumForm.get('length')?.value && stadiumForm.get('width')?.value">
+        <strong>ℹ️ Capacité maximale possible :</strong>
+        {{ stadiumForm.get('length')?.value * stadiumForm.get('width')?.value }} places
+        ({{ stadiumForm.get('length')?.value }} rangées × {{ stadiumForm.get('width')?.value }} colonnes)
+      </div>
+
+      <!-- Avertissement si capacité > surface -->
+      <div class="info-box warning"
+           *ngIf="stadiumForm.get('capacity')?.value > (stadiumForm.get('length')?.value * stadiumForm.get('width')?.value)">
+        <strong>⚠️ Attention :</strong>
+        La capacité ({{ stadiumForm.get('capacity')?.value }}) dépasse la surface disponible
+        ({{ stadiumForm.get('length')?.value * stadiumForm.get('width')?.value }} places max).
+      </div>
+    </div>
+
+    <!-- Étape 2 : Configuration des zones tarifaires -->
+    <div class="section">
+      <h3>💰 Zones tarifaires</h3>
+
+      <div class="zone-header">
+        <button type="button" class="btn-toggle-zones" (click)="toggleZoneEditor()">
+          {{ showZoneEditor ? '▼ Masquer l\'éditeur' : '▶ Personnaliser les zones tarifaires' }}
+        </button>
+      </div>
+
+      <!-- Préconfigurations rapides -->
+      <div class="quick-configs" *ngIf="showZoneEditor">
+        <label>Configuration rapide :</label>
+        <div class="config-buttons">
+          <button type="button" class="btn-config" (click)="useEconomicConfig()">
+            🟢 Économique (3 zones)
+          </button>
+          <button type="button" class="btn-config" (click)="useStandardConfig()">
+            🟡 Standard (4 zones)
+          </button>
+          <button type="button" class="btn-config" (click)="usePremiumConfig()">
+            🔴 Premium (4 zones)
+          </button>
+        </div>
+      </div>
+
+      <!-- Éditeur de zones -->
+      <div class="zone-editor" *ngIf="showZoneEditor">
+        <div class="zone-list">
+          <div class="zone-item" *ngFor="let zone of priceOptions; let i = index">
+            <div class="zone-row">
+              <!-- Couleur -->
+              <div class="zone-color-picker">
+                <input type="color"
+                       [value]="zone.color"
+                       (change)="updateZoneColor(i, $any($event.target).value)"
+                       title="Choisir une couleur" />
+                <div class="color-preview" [style.background-color]="zone.color"></div>
+              </div>
+
+              <!-- Prix -->
+              <div class="zone-price">
+                <label>Prix (€)</label>
+                <input type="number"
+                       [value]="zone.value"
+                       (change)="updateZoneValue(i, +$any($event.target).value)"
+                       min="1"
+                       max="9999"
+                       placeholder="50" />
+              </div>
+
+              <!-- Label -->
+              <div class="zone-label">
+                <label>Description</label>
+                <input type="text"
+                       [value]="zone.label"
+                       (change)="updateZoneLabel(i, $any($event.target).value)"
+                       placeholder="Ex: 50€ - Économique" />
+              </div>
+
+              <!-- Bouton supprimer -->
+              <button type="button"
+                      class="btn-remove-zone"
+                      (click)="removePriceZone(i)"
+                      [disabled]="priceOptions.length <= 1"
+                      title="Supprimer cette zone">
+                🗑️
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Bouton ajouter une zone -->
+        <button type="button" class="btn-add-zone" (click)="addPriceZone()">
+          ➕ Ajouter une zone tarifaire
+        </button>
+
+        <!-- Palette de couleurs suggérées -->
+        <div class="color-palette">
+          <label>Couleurs suggérées :</label>
+          <div class="palette-colors">
+            <div *ngFor="let color of predefinedColors"
+                 class="palette-color"
+                 [style.background-color]="color"
+                 [title]="color">
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Aperçu des zones (toujours visible) -->
+      <div class="zone-preview">
+        <label>Zones configurées :</label>
+        <div class="preview-zones">
+          <div *ngFor="let zone of priceOptions" class="preview-zone">
+            <span class="preview-color" [style.background-color]="zone.color"></span>
+            <span class="preview-text">{{ zone.label }}</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Info importante -->
+      <div class="info-box info">
+        ℹ️ <strong>Information :</strong> Les sièges seront créés automatiquement lors de la création d'un événement pour ce stade, selon les zones tarifaires configurées ici.
+      </div>
+    </div>
+
+    <!-- Boutons d'action -->
+    <div class="section">
+      <div class="action-buttons-form">
+        <button type="button"
+                routerLink="/stadium"
+                class="btn-secondary-large"
+                [disabled]="isLoading">
+          ← Retour
+        </button>
+        <button type="submit"
+                [disabled]="isLoading || stadiumForm.invalid"
+                class="btn-submit">
+          {{ isLoading ? '⏳ Création en cours...' : '✓ Créer le stade' }}
+        </button>
+      </div>
+    </div>
+
+    <p *ngIf="successMessage" class="success">✓ {{ successMessage }}</p>
+    <p *ngIf="errorMessage" class="error">✗ {{ errorMessage }}</p>
+  </form>
+</div>

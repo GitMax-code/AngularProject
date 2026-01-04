@@ -1,0 +1,89 @@
+<!-- Indicateur de chargement -->
+<div *ngIf="isLoading" style="display: flex; justify-content: center; align-items: center; height: 100vh; background-color: #f8f9fa;">
+  <div style="text-align: center;">
+    <div class="spinner-border text-primary" role="status" style="width: 3rem; height: 3rem; margin-bottom: 1rem;">
+    </div>
+    <h2 style="color: #495057;">Connexion au serveur...</h2>
+    <p style="color: #6c757d;">Veuillez patienter</p>
+  </div>
+</div>
+
+<!-- Contenu normal (affiché une fois le chargement terminé) -->
+<div *ngIf="!isLoading" class="app-wrapper">
+  <!-- navbar -->
+  <nav class="navbar navbar-expand-lg navbar-dark bg-dark shadow-sm">
+  <div class="container">
+    <a class="navbar-brand fw-bold" routerLink="/">⚡ AngularProject</a>
+
+    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarContent">
+      <span class="navbar-toggler-icon"></span>
+    </button>
+
+    <div class="collapse navbar-collapse" id="navbarContent">
+      <!-- Liens visibles seulement si connecté -->
+      <ul class="navbar-nav me-auto mb-2 mb-lg-0" *ngIf="authService.isLoggedIn()">
+        <li class="nav-item">
+          <a class="nav-link" routerLink="/event" routerLinkActive="active">🎉 Events</a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link" *ngIf="authService.canManageContent()" routerLink="/stadium" routerLinkActive="active">🏟️ Stadiums</a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link" routerLink="/reservation" routerLinkActive="active"> Reservation</a>
+        </li>
+        <li class="nav-item" *ngIf="authService.isAdmin()">
+          <a class="nav-link" routerLink="/user" routerLinkActive="active">👥 Users</a>
+        </li>
+        <li class="nav-item" *ngIf="authService.canManageContent()">
+          <a class="nav-link" routerLink="/event-stats" routerLinkActive="active">📊 Statistiques</a>
+        </li>
+      </ul>
+
+      <!-- Liens à droite -->
+      <ul class="navbar-nav ms-auto mb-2 mb-lg-0">
+        <!-- Non connecté -->
+        <li class="nav-item" *ngIf="!authService.isLoggedIn()">
+          <a class="nav-link d-flex align-items-center gap-1" routerLink="/login">
+            <i class="bi bi-box-arrow-in-right"></i> Login
+          </a>
+        </li>
+        <li class="nav-item" *ngIf="!authService.isLoggedIn()">
+          <a class="nav-link d-flex align-items-center gap-1" routerLink="/signIn">
+            <i class="bi bi-person-plus"></i> Sign Up
+          </a>
+        </li>
+
+        <!-- Connecté -->
+        <li class="nav-item" *ngIf="authService.isLoggedIn()">
+          <a class="nav-link d-flex align-items-center gap-1" style="cursor:pointer;" (click)="logout()">
+            <i class="bi bi-box-arrow-right"></i> Se déconnecter
+          </a>
+          <a class="nav-link" routerLink="/account" routerLinkActive="active">Your account</a>
+        </li>
+      </ul>
+    </div>
+  </div>
+</nav>
+
+<!-- Contenu principal -->
+<main class="flex-grow-1 py-5 bg-light">
+  <div class="container">
+    <router-outlet></router-outlet>
+  </div>
+</main>
+
+  <!-- Pied de page stylé -->
+  <footer class="bg-dark text-white text-center py-3 mt-auto shadow-sm">
+    <div class="container small">
+      <strong>HELB Ticket</strong>
+    </div>
+  </footer>
+
+  <!-- Dépendances Bootstrap 5 -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+</div>
+
+<!-- Notifications globales -->
+<app-notification></app-notification>

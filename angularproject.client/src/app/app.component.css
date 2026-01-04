@@ -1,0 +1,16 @@
+/* Conteneur principal avec flexbox pour footer sticky */
+.app-wrapper {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+}
+
+/* Assure que le main prend tout l'espace disponible */
+main {
+  flex: 1 0 auto;
+}
+
+/* Le footer reste en bas */
+footer {
+  flex-shrink: 0;
+}

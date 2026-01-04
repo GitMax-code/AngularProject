@@ -1,0 +1,197 @@
+<div class="event-creator">
+  <h2>Créer un nouvel événement</h2>
+
+  <form [formGroup]="eventForm" (ngSubmit)="onSubmit()">
+
+    <!-- Étape 1 : Informations de base -->
+    <div class="section">
+      <h3>📋 Étape 1 : Informations générales</h3>
+
+      <div class="form-group">
+        <label for="name">Nom de l'événement :</label>
+        <input id="name" type="text" formControlName="name" placeholder="Ex: Concert Rock Festival" />
+        <small *ngIf="eventForm.get('name')?.invalid && eventForm.get('name')?.touched" class="error">
+          Le nom est requis
+        </small>
+      </div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label for="date">Date et heure :</label>
+          <input id="date" type="datetime-local" formControlName="date" />
+          <small *ngIf="eventForm.get('date')?.invalid && eventForm.get('date')?.touched" class="error">
+            La date est requise
+          </small>
+        </div>
+
+        <div class="form-group">
+          <label for="stadiumId">Stade :</label>
+          <select id="stadiumId" formControlName="stadiumId" (change)="onStadiumChange($event)">
+            <option value="0">-- Choisir un stade --</option>
+            <option *ngFor="let stadium of stadiums" [value]="stadium.id">
+              {{ stadium.name }} ({{ stadium.length }}x{{ stadium.width }})
+            </option>
+          </select>
+          <small *ngIf="eventForm.get('stadiumId')?.invalid && eventForm.get('stadiumId')?.touched" class="error">
+            Le stade est requis
+          </small>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label for="description">Description :</label>
+        <textarea id="description" formControlName="description" rows="4" placeholder="Décrivez l'événement..."></textarea>
+        <small *ngIf="eventForm.get('description')?.errors?.['minlength']">
+          La description doit contenir au moins {{ eventForm.get('description')?.errors?.['minlength'].requiredLength }} caractères
+          ({{ eventForm.get('description')?.value?.length || 0 }} / {{ eventForm.get('description')?.errors?.['minlength'].requiredLength }})
+        </small>
+        <small *ngIf="eventForm.get('description')?.errors?.['required'] && eventForm.get('description')?.touched" class="error">
+          La description est requise
+        </small>
+      </div>
+    </div>
+
+    <!-- Étape 2 : Configuration des sièges -->
+    <div class="section" *ngIf="showGrid && selectedStadium">
+      <h3>🪑 Étape 2 : Placer les sièges (OBLIGATOIRE)</h3>
+
+      <div class="stadium-info">
+        <p><strong>Stade :</strong> {{ selectedStadium.name }}</p>
+        <p><strong>Dimensions :</strong> {{ selectedStadium.length }} rangées × {{ selectedStadium.width }} colonnes</p>
+        <p><strong>Capacité maximale :</strong> {{ selectedStadium.capacity }} places</p>
+      </div>
+
+      <!-- Sélecteur de prix -->
+      <div class="price-selector">
+        <label>Prix du siège à placer :</label>
+        <div class="price-options">
+          <button type="button"
+                  *ngFor="let price of priceOptions"
+                  [class.active]="selectedPrice === price.value"
+                  [style.background-color]="price.color"
+                  (click)="selectedPrice = price.value"
+                  class="price-btn">
+            {{ price.label }}
+          </button>
+        </div>
+      </div>
+
+      <!-- Actions rapides -->
+      <div class="quick-actions">
+        <button type="button" (click)="fillAllCells()" class="btn-action">
+          ✓ Tout remplir
+        </button>
+        <button type="button" (click)="clearAllCells()" class="btn-action btn-danger">
+          ✗ Tout vider
+        </button>
+      </div>
+
+      <!-- Grille interactive -->
+      <div class="grid-container">
+        <div class="stage-label">🎭 SCÈNE / TERRAIN</div>
+
+        <div class="grid-wrapper">
+          <div class="grid-row" *ngFor="let row of grid; let rowIndex = index">
+            <div class="row-actions">
+              <span class="row-label">R{{ rowIndex + 1 }}</span>
+              <button type="button" (click)="fillRow(rowIndex)" class="btn-mini" title="Remplir la rangée">+</button>
+              <button type="button" (click)="clearRow(rowIndex)" class="btn-mini" title="Vider la rangée">-</button>
+              <span class="row-count">{{ getRowSeatCount(rowIndex) }}</span>
+            </div>
+
+            <div class="grid-cells">
+              <div *ngFor="let cell of row"
+                   class="grid-cell"
+                   [class.has-seat]="cell.hasSeat"
+                   [style.background-color]="getCellColor(cell)"
+                   (click)="toggleCell(cell)"
+                   [title]="cell.hasSeat ? 'Siège ' + cell.seatNumber + ' - ' + cell.price + '€' : 'Cliquez pour placer un siège'">
+                <span *ngIf="cell.hasSeat" class="seat-number">{{ cell.seatNumber }}</span>
+              </div>
+            </div>
+
+            <span class="row-label-right">R{{ rowIndex + 1 }}</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Statistiques -->
+      <div class="stats">
+        <div class="stat-item">
+          <strong>Sièges configurés :</strong>
+          <span class="stat-value" [class.warning]="eventForm.get('capacity')?.value >= selectedStadium.capacity">
+            {{ eventForm.get('capacity')?.value }} / {{ selectedStadium.capacity }} places
+          </span>
+        </div>
+        <div class="stat-item">
+          <strong>Capacité disponible :</strong>
+          <span class="stat-value">{{ selectedStadium.length * selectedStadium.width }} emplacements</span>
+        </div>
+        <div class="stat-item">
+          <strong>Taux d'occupation :</strong>
+          <span class="stat-value">{{ ((eventForm.get('capacity')?.value / selectedStadium.capacity) * 100).toFixed(1) }}%</span>
+        </div>
+      </div>
+
+      <!-- Avertissement si capacité atteinte -->
+      <div class="info-box warning" *ngIf="eventForm.get('capacity')?.value >= selectedStadium.capacity">
+        <strong>⚠️ Attention :</strong>
+        Vous avez atteint la capacité maximale du stade ({{ selectedStadium.capacity }} sièges).
+      </div>
+
+      <!-- Avertissement si aucun siège placé -->
+      <div class="info-box error" *ngIf="eventForm.get('capacity')?.value === 0">
+        <strong>❌ Important :</strong>
+        Vous devez placer au moins un siège pour créer l'événement.
+      </div>
+
+      <!-- Légende -->
+      <div class="legend">
+        <h4>Légende des prix :</h4>
+        <div class="legend-items">
+          <div *ngFor="let price of priceOptions" class="legend-item">
+            <span class="legend-color" [style.background-color]="price.color"></span>
+            <span>{{ price.label }}</span>
+          </div>
+          <div class="legend-item">
+            <span class="legend-color" style="background-color: #f0f0f0;"></span>
+            <span>Vide (pas de siège)</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Message si pas de stade sélectionné -->
+    <div class="section" *ngIf="!showGrid && eventForm.get('stadiumId')?.value">
+      <div class="info-box info">
+        ℹ️ Chargement de la configuration du stade...
+      </div>
+    </div>
+
+    <div class="section" *ngIf="!showGrid && !eventForm.get('stadiumId')?.value">
+      <div class="info-box info">
+        ℹ️ Veuillez sélectionner un stade pour configurer les sièges.
+      </div>
+    </div>
+
+    <!-- Boutons d'action -->
+    <div class="section" *ngIf="showGrid">
+      <div class="action-buttons-form">
+        <button type="button"
+                routerLink="/event"
+                class="btn-secondary-large"
+                [disabled]="isLoading">
+          ← Retour
+        </button>
+        <button type="submit"
+                [disabled]="isLoading || eventForm.invalid || eventForm.get('capacity')?.value === 0"
+                class="btn-submit">
+          {{ isLoading ? '⏳ Création en cours...' : '✓ Créer l\'événement avec ' + eventForm.get('capacity')?.value + ' sièges' }}
+        </button>
+      </div>
+    </div>
+
+    <p *ngIf="successMessage" class="success">✓ {{ successMessage }}</p>
+    <p *ngIf="errorMessage" class="error">✗ {{ errorMessage }}</p>
+  </form>
+</div>

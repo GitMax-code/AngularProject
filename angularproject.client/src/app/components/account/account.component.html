@@ -1,0 +1,135 @@
+<div class="signin-container">
+  <div class="signin-card">
+    <div class="signin-header">
+      <div class="signin-icon">
+        <svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" fill="currentColor" viewBox="0 0 16 16">
+          <path d="M6 8a3 3 0 1 0 0-6 3 3 0 0 0 0 6zm2-3a2 2 0 1 1-4 0 2 2 0 0 1 4 0zm4 8c0 1-1 1-1 1H1s-1 0-1-1 1-4 6-4 6 3 6 4zm-1-.004c-.001-.246-.154-.986-.832-1.664C9.516 10.68 8.289 10 6 10c-2.29 0-3.516.68-4.168 1.332-.678.678-.83 1.418-.832 1.664h10z" />
+        </svg>
+      </div>
+      <h2>Votre compte</h2>
+    </div>
+
+    <!-- Message de statut -->
+    <div *ngIf="message" class="alert alert-info">
+      {{ message }}
+    </div>
+
+    <!-- Loading state -->
+    <div *ngIf="isLoading" class="loading">
+      Chargement en cours...
+    </div>
+
+    <!-- Affichage des données utilisateur -->
+    <div *ngIf="user && !isEditing && !isLoading" class="user-info">
+      <div class="info-group">
+        <label>Nom d'utilisateur:</label>
+        <span class="info-value">{{ user.username }}</span>
+      </div>
+      
+      <div class="info-group">
+        <label>Email:</label>
+        <span class="info-value">{{ user.emailAddress }}</span>
+      </div>
+      
+      <div class="info-group">
+        <label>Prénom:</label>
+        <span class="info-value">{{ user.givenName || 'Non renseigné' }}</span>
+      </div>
+      
+      <div class="info-group">
+        <label>Nom:</label>
+        <span class="info-value">{{ user.surname || 'Non renseigné' }}</span>
+      </div>
+      
+      <div class="info-group">
+        <label>Rôle:</label>
+        <span class="info-value">{{ user.role || 'Non renseigné' }}</span>
+      </div>
+
+      <div class="actions">
+        <button type="button" class="btn btn-primary" (click)="toggleEdit()">
+          Modifier
+        </button>
+      </div>
+    </div>
+
+    <!-- Formulaire d'édition -->
+    <form *ngIf="isEditing && !isLoading" [formGroup]="userForm" (ngSubmit)="saveUser()" class="edit-form">
+      <div class="form-group">
+        <label for="username">Nom d'utilisateur *</label>
+        <input 
+          id="username"
+          type="text" 
+          formControlName="username" 
+          class="form-control"
+          [class.is-invalid]="userForm.get('username')?.invalid && userForm.get('username')?.touched">
+        <div *ngIf="userForm.get('username')?.invalid && userForm.get('username')?.touched" class="invalid-feedback">
+          <div *ngIf="userForm.get('username')?.errors?.['required']">Le nom d'utilisateur est requis</div>
+          <div *ngIf="userForm.get('username')?.errors?.['minlength']">Minimum 3 caractères</div>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label for="email">Email *</label>
+        <input 
+          id="email"
+          type="email" 
+          formControlName="emailAddress" 
+          class="form-control"
+          [class.is-invalid]="userForm.get('emailAddress')?.invalid && userForm.get('emailAddress')?.touched">
+        <div *ngIf="userForm.get('emailAddress')?.invalid && userForm.get('emailAddress')?.touched" class="invalid-feedback">
+          <div *ngIf="userForm.get('emailAddress')?.errors?.['required']">L'email est requis</div>
+          <div *ngIf="userForm.get('emailAddress')?.errors?.['email']">Format d'email invalide</div>
+        </div>
+      </div>
+
+        <div class="form-group">
+            <label for="password">Nouveau mot de passe</label>
+            <input 
+              id="password"
+              type="password" 
+              formControlName="password" 
+              class="form-control"
+              placeholder="Laissez vide pour ne pas changer">
+            <small class="form-text text-muted">Laissez vide si vous ne souhaitez pas modifier le mot de passe</small>
+        </div>
+
+      <div class="form-group">
+        <label for="givenName">Prénom</label>
+        <input 
+          id="givenName"
+          type="text" 
+          formControlName="givenName" 
+          class="form-control">
+      </div>
+
+      <div class="form-group">
+        <label for="surname">Nom</label>
+        <input 
+          id="surname"
+          type="text" 
+          formControlName="surname" 
+          class="form-control">
+      </div>
+
+      <div class="form-group">
+        <label for="role">Rôle</label>
+        <input 
+          id="role"
+          type="text" 
+          formControlName="role" 
+          class="form-control" 
+          readonly>
+      </div>
+
+      <div class="form-actions">
+        <button type="submit" class="btn btn-success" [disabled]="userForm.invalid || isLoading">
+          {{ isLoading ? 'Enregistrement...' : 'Enregistrer' }}
+        </button>
+        <button type="button" class="btn btn-secondary" (click)="cancelEdit()" [disabled]="isLoading">
+          Annuler
+        </button>
+      </div>
+    </form>
+  </div>
+</div>

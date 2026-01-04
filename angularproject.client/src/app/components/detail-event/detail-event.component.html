@@ -1,0 +1,128 @@
+<div class="event-detail-container">
+  <!-- En-tête avec infos événement -->
+  <div class="event-header" *ngIf="event && stadium">
+    <h1>{{ event.name }}</h1>
+    <div class="event-info">
+      <p><strong>📅 Date:</strong> {{ event.date | date:'dd/MM/yyyy à HH:mm' }}</p>
+      <p><strong>🏟️ Stade:</strong> {{ stadium.name }}</p>
+      <p><strong>📝 Description:</strong> {{ event.description }}</p>
+      <p><strong>🎫 Capacité:</strong> {{ stadium.capacity }} places</p>
+    </div>
+  </div>
+
+  <!-- Message de feedback -->
+  <div *ngIf="message" class="alert"
+       [class.alert-success]="message.includes('succès')"
+       [class.alert-error]="message.includes('Erreur')">
+    {{ message }}
+  </div>
+
+  <!-- Indicateur de chargement -->
+  <div *ngIf="isLoading" class="loading">
+    <p>Chargement...</p>
+  </div>
+
+  <!-- Légende -->
+  <div class="legend" *ngIf="!isLoading && seatsGrid.length > 0">
+    <h3>Légende</h3>
+    <div class="legend-items">
+      <!-- Légende des états -->
+      <div class="legend-item">
+        <span class="seat selected"></span>
+        <span>Sélectionné</span>
+      </div>
+      <div class="legend-item">
+        <span class="seat reserved"></span>
+        <span>Réservé</span>
+      </div>
+      <div class="legend-item">
+        <span class="seat occupied"></span>
+        <span>Occupé</span>
+      </div>
+      <div class="legend-item">
+        <span class="seat empty"></span>
+        <span>Vide (pas de siège)</span>
+      </div>
+
+      <!-- Séparateur -->
+      <div style="width: 100%; height: 1px; background: #dee2e6; margin: 10px 0;"></div>
+
+      <!-- Légende des zones tarifaires (uniquement pour sièges disponibles) -->
+      <div style="width: 100%;">
+        <strong>Zones tarifaires (sièges disponibles) :</strong>
+      </div>
+      <div class="legend-item" *ngFor="let priceOption of priceOptions">
+        <span class="seat" [style.background-color]="priceOption.color" [style.border-color]="priceOption.color"></span>
+        <span>{{ priceOption.label }}</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Scène/Terrain -->
+  <div class="stage" *ngIf="!isLoading && seatsGrid.length > 0">
+    <span>🎭 SCÈNE / TERRAIN</span>
+  </div>
+
+  <!-- Grille des sièges avec espaces -->
+  <div class="seats-container" *ngIf="!isLoading && seatsGrid.length > 0">
+    <div class="seat-row" *ngFor="let row of seatsGrid; let rowIndex = index">
+      <div class="row-label">Rangée {{ row[0].seat?.range || rowIndex + 1 }}</div>
+
+      <div class="seats">
+        <!-- Boucle sur toutes les cellules (sièges + espaces vides) -->
+        <ng-container *ngFor="let cell of row">
+          <!-- Si c'est un espace vide -->
+          <div *ngIf="cell.isEmpty" class="seat empty" title="Aucun siège à cet emplacement">
+            <!-- Espace vide -->
+          </div>
+
+          <!-- Si c'est un siège -->
+          <!-- ✨ MODIFIÉ : Ajout de [ngStyle]="getSeatStyle(cell.seat)" -->
+          <button *ngIf="!cell.isEmpty && cell.seat"
+                  [class]="getSeatClass(cell.seat)"
+                  [ngStyle]="getSeatStyle(cell.seat)"
+                  [disabled]="cell.seat.state !== 'available'"
+                  (click)="toggleSeatSelection(cell.seat)"
+                  [title]="'Siège ' + cell.seat.number + ' - ' + cell.seat.price + '€ - ' + cell.seat.state">
+            {{ cell.seat.number }}
+          </button>
+        </ng-container>
+      </div>
+
+      <div class="row-label">Rangée {{ row[0].seat?.range || rowIndex + 1 }}</div>
+    </div>
+  </div>
+
+  <!-- Panneau de réservation -->
+  <div class="reservation-panel" *ngIf="!isLoading && seatsGrid.length > 0">
+    <h3>Votre sélection</h3>
+
+    <div class="selection-info" *ngIf="selectedSeats.length === 0">
+      <p>Aucun siège sélectionné</p>
+    </div>
+
+    <div class="selection-details" *ngIf="selectedSeats.length > 0">
+      <div class="selected-seats-list">
+        <div class="selected-seat" *ngFor="let seat of selectedSeats">
+          <span>Rangée {{ seat.range }}, Siège {{ seat.number }}</span>
+          <span class="price">{{ seat.price }}€</span>
+          <button class="btn-remove" (click)="toggleSeatSelection(seat)">✕</button>
+        </div>
+      </div>
+
+      <div class="total">
+        <strong>Total:</strong>
+        <strong class="total-price">{{ getTotalPrice() }}€</strong>
+      </div>
+
+      <div class="action-buttons">
+        <button class="btn btn-primary" (click)="reserveSeats()" [disabled]="isLoading">
+          Réserver {{ selectedSeats.length }} siège(s)
+        </button>
+        <button class="btn btn-secondary" (click)="clearSelection()">
+          Annuler
+        </button>
+      </div>
+    </div>
+  </div>
+</div>

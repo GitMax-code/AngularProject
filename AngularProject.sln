@@ -1,0 +1,33 @@
+﻿
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio Version 17
+VisualStudioVersion = 17.14.36616.10 d17.14
+MinimumVisualStudioVersion = 10.0.40219.1
+Project("{54A90642-561A-4BB1-A94E-469ADEE60C69}") = "angularproject.client", "angularproject.client\angularproject.client.esproj", "{13ADD1FC-11A3-428E-C4EC-BD853F802BC0}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "AngularProject.Server", "AngularProject.Server\AngularProject.Server.csproj", "{BD9B789A-A5AA-4B49-A7FE-33D94D5DD646}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Any CPU = Debug|Any CPU
+		Release|Any CPU = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{13ADD1FC-11A3-428E-C4EC-BD853F802BC0}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{13ADD1FC-11A3-428E-C4EC-BD853F802BC0}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{13ADD1FC-11A3-428E-C4EC-BD853F802BC0}.Debug|Any CPU.Deploy.0 = Debug|Any CPU
+		{13ADD1FC-11A3-428E-C4EC-BD853F802BC0}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{13ADD1FC-11A3-428E-C4EC-BD853F802BC0}.Release|Any CPU.Build.0 = Release|Any CPU
+		{13ADD1FC-11A3-428E-C4EC-BD853F802BC0}.Release|Any CPU.Deploy.0 = Release|Any CPU
+		{BD9B789A-A5AA-4B49-A7FE-33D94D5DD646}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{BD9B789A-A5AA-4B49-A7FE-33D94D5DD646}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{BD9B789A-A5AA-4B49-A7FE-33D94D5DD646}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{BD9B789A-A5AA-4B49-A7FE-33D94D5DD646}.Release|Any CPU.Build.0 = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(SolutionProperties) = preSolution
+		HideSolutionNode = FALSE
+	EndGlobalSection
+	GlobalSection(ExtensibilityGlobals) = postSolution
+		SolutionGuid = {E4F5EB76-656C-4EE0-A667-FF1334993EE2}
+	EndGlobalSection
+EndGlobal

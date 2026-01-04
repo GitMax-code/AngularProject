@@ -1,0 +1,49 @@
+<div class="page-header">
+  <h1>Liste des Events</h1>
+  <button *ngIf="authService.canManageContent()" routerLink="/formEvent" class="btn btn-create">
+    <i class="bi bi-plus-circle"></i> Créer un événement
+  </button>
+</div>
+
+<p *ngIf="!events || events.length === 0">
+  <em>Aucun event</em>
+
+</p>
+
+<table *ngIf="events && events.length > 0">
+  <thead>
+    <tr>
+      <th>id</th>
+      <th>Nom</th>
+      <th>Date</th>
+      <th>Description</th>
+      <th>Stadium</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr *ngFor="let event of events">
+      <td>{{ event.id }}</td>
+      <td>{{ event.name }}</td>
+      <td>{{ event.date}}</td>
+      <td>{{ event.description }}</td>
+      <td>{{ event.stadium?.name }}</td>
+      <button *ngIf="authService.canManageContent()"
+              (click)="deleteEvent(event.id!, event.name)"
+              class="btn btn-delete btn-sm">
+        <i class="bi bi-trash"></i> Supprimer
+      </button>
+      <button *ngIf="authService.canManageContent()"
+              [routerLink]="['/editEvent', event.id]"
+              class="btn btn-warning btn-sm">
+        Modifier
+      </button>
+      <button [routerLink]="['/detailEvent']"
+              [queryParams]="{eventId: event.id, stadiumId: event.stadiumId}"
+              class="btn btn-primary btn-sm">
+        Réserver des places
+      </button>
+    </tr>
+
+
+  </tbody>
+</table>

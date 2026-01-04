@@ -1,0 +1,60 @@
+/* Styles pour les barres de progression selon le taux de remplissage */
+.fill-rate-high {
+  background-color: #198754 !important; /* Vert - Taux élevé >= 90% */
+}
+
+.fill-rate-medium {
+  background-color: #ffc107 !important; /* Jaune/Orange - Taux moyen >= 50% */
+}
+
+.fill-rate-low {
+  background-color: #dc3545 !important; /* Rouge - Taux faible < 50% */
+}
+
+/* Animation pour la barre de progression */
+.progress-bar {
+  transition: width 0.6s ease, background-color 0.3s ease;
+}
+
+/* Style pour les lignes du tableau */
+.table tbody tr {
+  transition: background-color 0.2s ease;
+}
+
+.table tbody tr:hover {
+  background-color: rgba(0, 123, 255, 0.05) !important;
+}
+
+/* Badge animé pour le temps réel */
+@keyframes pulse {
+  0%, 100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.7;
+  }
+}
+
+.badge.bg-success {
+  animation: pulse 2s ease-in-out infinite;
+}
+
+/* Responsive pour petits écrans */
+@media (max-width: 768px) {
+  .table thead {
+    font-size: 0.85rem;
+  }
+
+  .table tbody {
+    font-size: 0.9rem;
+  }
+
+  .progress {
+    width: 60px !important;
+    height: 20px !important;
+  }
+
+  .progress-bar strong {
+    font-size: 0.7rem;
+  }
+}

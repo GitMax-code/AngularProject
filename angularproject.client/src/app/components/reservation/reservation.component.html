@@ -1,0 +1,125 @@
+<div class="reservations-container">
+  <h1>🎫 Mes Réservations</h1>
+
+  <!-- Message -->
+  <div *ngIf="message" class="alert"
+       [class.alert-success]="message.includes('succès')"
+       [class.alert-error]="message.includes('Erreur')">
+    {{ message }}
+  </div>
+
+  <!-- Loading -->
+  <div *ngIf="isLoading" class="loading">
+    <p>Chargement de vos réservations...</p>
+  </div>
+
+  <!-- Aucune réservation -->
+  <div *ngIf="!isLoading && reservationGroups.length === 0" class="empty-state">
+    <div class="empty-icon">🎭</div>
+    <h2>Aucune réservation</h2>
+    <p>Vous n'avez pas encore effectué de réservation.</p>
+    <button routerLink="/event" class="btn btn-primary">
+      Découvrir les événements
+    </button>
+  </div>
+
+  <!-- Liste des réservations groupées par événement -->
+  <div *ngIf="!isLoading && reservationGroups.length > 0" class="reservations-list">
+    <div *ngFor="let group of reservationGroups" class="event-group">
+      <!-- En-tête de l'événement -->
+      <div class="event-header">
+        <div class="event-info">
+          <h2>{{ group.event.name }}</h2>
+          <p class="event-date">
+            📅 {{ group.event.date | date:'dd/MM/yyyy à HH:mm' }}
+          </p>
+          <p class="event-description">{{ group.event.description }}</p>
+        </div>
+        <div class="event-summary">
+          <div class="summary-item">
+            <span class="summary-label">Sièges réservés</span>
+            <span class="summary-value">{{ group.reservations.length }}</span>
+          </div>
+          <div class="summary-item">
+            <span class="summary-label">Total</span>
+            <span class="summary-value total-price">{{ group.totalPrice }}€</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Liste des sièges réservés -->
+      <div class="seats-list">
+        <div *ngFor="let reservation of group.reservations" class="seat-item">
+          <div class="seat-info">
+            <span class="seat-icon">🪑</span>
+            <div class="seat-details">
+              <strong>Rangée {{ reservation.seat?.range }}, Siège {{ reservation.seat?.number }}</strong>
+              <span class="seat-price">{{ reservation.seat?.price }}€</span>
+            </div>
+          </div>
+          <div class="seat-actions">
+            <span class="reservation-state" [class]="getReservationStateClass(reservation.state)">
+              {{ getReservationStateLabel(reservation.state) }}
+            </span>
+            <button *ngIf="reservation.state === 'confirmed'"
+                    class="btn-cancel"
+                    (click)="cancelReservation(reservation)"
+                    title="Annuler cette réservation">
+              ❌ Annuler
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Bouton de paiement -->
+      <div class="event-actions">
+        <button *ngIf="group.hasPendingPayment"
+                class="btn btn-pay"
+                (click)="openPaymentModal(group)"
+                [disabled]="processingPayment">
+          {{ processingPayment ? '⏳ Traitement...' : '💳 Payer ' + group.totalPrice + '€' }}
+        </button>
+        <span *ngIf="!group.hasPendingPayment" class="paid-badge">
+          ✅ Événement payé
+        </span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal de paiement -->
+  <div *ngIf="showPaymentModal" class="payment-modal-overlay" (click)="closePaymentModal()">
+    <div class="payment-modal" (click)="$event.stopPropagation()">
+      <div class="modal-header">
+        <h2>💳 Paiement sécurisé</h2>
+        <button class="close-btn" (click)="closePaymentModal()">✕</button>
+      </div>
+
+      <div class="modal-body">
+        <!-- Résumé de la commande -->
+        <div class="payment-summary" *ngIf="selectedGroup">
+          <h3>Résumé de votre commande</h3>
+          <div class="summary-details">
+            <p><strong>Événement :</strong> {{ selectedGroup.event.name }}</p>
+            <p><strong>Date :</strong> {{ selectedGroup.event.date | date:'dd/MM/yyyy à HH:mm' }}</p>
+            <p><strong>Nombre de sièges :</strong> {{ selectedGroup.reservations.length }}</p>
+            <p class="total-amount"><strong>Montant total :</strong> {{ selectedGroup.totalPrice }}€</p>
+            <p><strong>Référence :</strong> {{ paymentReference }}</p>
+          </div>
+        </div>
+
+        <!-- QR Code -->
+        <div class="payment-form">
+          <h3>📱 Paiement par QR Code</h3>
+          <p>Ce QR code contient les informations de paiement</p>
+          <div class="qr-container" *ngIf="qrCodeGenerated">
+            <img [src]="qrCodeUrl" alt="QR Code de paiement" class="qr-code">
+            <p class="qr-info">Montant : <strong>{{ selectedGroup?.totalPrice }}€</strong></p>
+          </div>
+          <button class="btn-validate" (click)="validateQRPayment()">
+            ✅ J'ai scanné et payé
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

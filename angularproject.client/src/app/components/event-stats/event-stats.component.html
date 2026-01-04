@@ -1,0 +1,117 @@
+<div class="container-fluid py-4">
+  <!-- En-tête -->
+  <div class="row mb-4">
+    <div class="col-12">
+      <div class="d-flex justify-content-between align-items-center">
+        <h1 class="display-6 fw-bold text-primary">Tableau de bord des événements</h1>
+      </div>
+      <p class="text-muted">Statistiques de remplissage et revenus pour tous les événements</p>
+    </div>
+  </div>
+
+  <!-- Indicateur de chargement -->
+  <div *ngIf="isLoading" class="text-center py-5">
+    <div class="spinner-border text-primary" role="status" style="width: 3rem; height: 3rem;">
+      <span class="visually-hidden">Chargement...</span>
+    </div>
+    <p class="mt-3 text-muted">Chargement des statistiques...</p>
+  </div>
+
+  <!-- Message d'erreur -->
+  <div *ngIf="errorMessage && !isLoading" class="alert alert-danger" role="alert">
+    <i class="bi bi-exclamation-triangle-fill me-2"></i>
+    {{ errorMessage }}
+  </div>
+
+  <!-- Tableau des statistiques -->
+  <div *ngIf="!isLoading && !errorMessage" class="card shadow-sm">
+    <div class="card-body p-0">
+      <div class="table-responsive">
+        <table class="table table-hover table-striped mb-0">
+          <thead class="table-dark">
+            <tr>
+              <th scope="col">Événement</th>
+              <th scope="col">Date</th>
+              <th scope="col" class="text-center">Total Sièges</th>
+              <th scope="col" class="text-center">Disponibles</th>
+              <th scope="col" class="text-center">Réservés</th>
+              <th scope="col" class="text-center">Payés</th>
+              <th scope="col" class="text-center">Taux Remplissage</th>
+              <th scope="col" class="text-end">Revenus</th>
+              <th scope="col" class="text-end">Revenus Potentiels</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let stat of eventStats" class="align-middle">
+              <!-- Nom de l'événement -->
+              <td class="fw-bold">{{ stat.eventName }}</td>
+
+              <!-- Date -->
+              <td>
+                <small class="text-muted">{{ formatDate(stat.eventDate) }}</small>
+              </td>
+
+              <!-- Total Sièges -->
+              <td class="text-center">
+                <span class="badge bg-secondary">{{ stat.totalSeats }}</span>
+              </td>
+
+              <!-- Disponibles -->
+              <td class="text-center">
+                <span class="badge bg-success">{{ stat.availableSeats }}</span>
+              </td>
+
+              <!-- Réservés -->
+              <td class="text-center">
+                <span class="badge bg-warning text-dark">{{ stat.reservedSeats }}</span>
+              </td>
+
+              <!-- Payés -->
+              <td class="text-center">
+                <span class="badge bg-info text-dark">{{ stat.paidSeats }}</span>
+              </td>
+
+              <!-- Taux de remplissage -->
+              <td class="text-center">
+                <div class="d-flex align-items-center justify-content-center">
+                  <div class="progress" style="width: 100px; height: 24px;">
+                    <div
+                      class="progress-bar"
+                      [ngClass]="getFillRateClass(stat.fillRate)"
+                      role="progressbar"
+                      [style.width.%]="stat.fillRate"
+                      [attr.aria-valuenow]="stat.fillRate"
+                      aria-valuemin="0"
+                      aria-valuemax="100">
+                      <strong>{{ stat.fillRate }}%</strong>
+                    </div>
+                  </div>
+                </div>
+              </td>
+
+              <!-- Revenus -->
+              <td class="text-end">
+                <span class="fw-bold text-success">{{ stat.totalRevenue }} €</span>
+              </td>
+
+              <!-- Revenus Potentiels -->
+              <td class="text-end">
+                <span class="text-muted">{{ stat.potentialRevenue }} €</span>
+                <br>
+                <small class="text-muted">
+                  ({{ ((stat.totalRevenue / stat.potentialRevenue) * 100).toFixed(1) }}%)
+                </small>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- Message si aucun événement -->
+  <div *ngIf="!isLoading && !errorMessage && eventStats.length === 0" class="alert alert-info text-center" role="alert">
+    <i class="bi bi-info-circle me-2"></i>
+    Aucun événement trouvé
+  </div>
+</div>
